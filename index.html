@@ -506,7 +506,7 @@ const planets = TEAM_MEMBERS.map((m, i) => {
     return new THREE.Vector3(Math.cos(a) * m.orbitRadius, 0, Math.sin(a) * m.orbitRadius);
   });
   const orbitLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),
-    new THREE.LineBasicMaterial({ color: m.color, transparent: true, opacity: 0.14 }));
+    new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.14 }));
   orbit.add(orbitLine);
 
   const group = new THREE.Group();
