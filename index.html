@@ -45,102 +45,160 @@ const TEAM_MEMBERS = EQUIPA.map(([name, role, color, size], i) => ({
 </script>
 
 <style>
-  :root { --c:#ff2b3d; }
+  :root { --c:#ff2b3d; --glass:rgba(12,6,10,.62); --line:rgba(255,255,255,.14); }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { width:100%; height:100%; overflow:hidden; background:#010000; color:#eef;
-    font-family:"Segoe UI",system-ui,-apple-system,sans-serif; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#020001; color:#f4eef2;
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif; }
   canvas#cena { position:fixed; inset:0; display:block; touch-action:none; }
-  body::after { content:""; position:fixed; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse at center,rgba(18,0,2,.18) 28%,rgba(3,0,0,.95) 88%); }
+
+  body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(140,8,20,.09) 0%, rgba(4,0,1,.55) 55%, rgba(1,0,0,.96) 100%),
+      linear-gradient(to bottom, rgba(0,0,0,.35), transparent 18%, transparent 82%, rgba(0,0,0,.45)); }
 
   #mundo { position:fixed; inset:0; overflow:hidden; z-index:1; pointer-events:none; }
-  .planeta { position:absolute; left:0; top:0; border-radius:50%; overflow:hidden; display:none; }
+  .planeta { position:absolute; left:0; top:0; border-radius:50%; overflow:hidden; display:none;
+    will-change:transform,width,height; }
   .planeta img { width:100%; height:100%; object-fit:cover; display:block; }
   .planeta::after { content:""; position:absolute; inset:0; border-radius:50%;
-    box-shadow:inset 0 0 10px 1px var(--m), inset -6px -6px 14px rgba(0,0,0,.45); }
+    box-shadow:
+      inset 0 0 12px 1px var(--m),
+      inset -10px -10px 22px rgba(0,0,0,.68),
+      inset 6px 6px 14px rgba(255,255,255,.14); }
+
   #sol { position:absolute; left:0; top:0; width:200px; height:200px;
-    perspective:700px; opacity:0; transition:opacity .25s; }
-  #sol img { width:100%; height:100%; object-fit:contain; display:block;
-    filter:drop-shadow(0 0 8px #99000f) drop-shadow(0 0 26px rgba(90,0,8,.82));
-    animation:girar 9s linear infinite, pulsar 3s ease-in-out infinite; }
-  #sol.animado img { animation:pulsar 3s ease-in-out infinite; } /* o GIF ja roda sozinho */
+    perspective:700px; opacity:0; transition:opacity .3s ease; will-change:transform,opacity; }
+  #sol::before { content:""; position:absolute; inset:10%; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,43,61,.24) 0%, rgba(120,4,16,.08) 58%, transparent 72%);
+    filter:blur(8px); }
+  #sol img { position:relative; width:100%; height:100%; object-fit:contain; display:block;
+    filter:drop-shadow(0 0 10px rgba(255,30,52,.7)) drop-shadow(0 0 32px rgba(120,0,14,.85));
+    animation:girar 10s linear infinite, pulsar 3.4s ease-in-out infinite; }
+  #sol.animado img { animation:pulsar 3.4s ease-in-out infinite; }
   @keyframes girar { to { transform:rotateY(360deg); } }
-  @keyframes pulsar { 50% { opacity:.75; } }
+  @keyframes pulsar { 50% { opacity:.82; } }
 
-  #etiqueta { position:fixed; left:0; top:0; z-index:3; pointer-events:none; opacity:0; transition:opacity .2s;
-    padding:8px 16px; text-align:center; white-space:nowrap; border:1px solid var(--c);
-    background:rgba(8,8,18,.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-    box-shadow:0 0 18px -4px var(--c), inset 0 0 14px -8px var(--c); }
+  #etiqueta { position:fixed; left:0; top:0; z-index:3; pointer-events:none; opacity:0;
+    transform-origin:center bottom; transition:opacity .18s ease;
+    padding:9px 18px; border-radius:12px; text-align:center; white-space:nowrap;
+    border:1px solid color-mix(in srgb, var(--c) 72%, #fff 28%);
+    background:linear-gradient(180deg, rgba(20,8,14,.82), rgba(8,4,8,.74));
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    box-shadow:0 10px 28px -8px rgba(0,0,0,.8), 0 0 22px -6px var(--c); }
   #etiqueta.on { opacity:1; }
-  #etiqueta b { display:block; font-size:14px; letter-spacing:.18em; text-transform:uppercase; }
-  #etiqueta span { font-size:11px; color:var(--c); letter-spacing:.12em; }
-
-  header { position:fixed; top:max(18px,env(safe-area-inset-top)); left:22px; z-index:2; pointer-events:none; }
-  header h1 { font-size:14px; font-weight:400; letter-spacing:.5em; text-transform:uppercase; }
-  header p { font-size:11px; opacity:.45; letter-spacing:.2em; margin-top:6px; }
+  #etiqueta b { display:block; font-size:13px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; }
+  #etiqueta span { display:inline-flex; align-items:center; gap:6px; margin-top:3px;
+    font-size:10px; font-weight:600; color:var(--c); letter-spacing:.18em; text-transform:uppercase; }
+  #etiqueta span::before { content:""; width:5px; height:5px; border-radius:50%; background:var(--c); box-shadow:0 0 8px var(--c); }
 
   button { font:inherit; color:inherit; cursor:pointer; background:rgba(255,255,255,.04);
-    border:1px solid rgba(255,255,255,.18); }
-  button:hover, button:focus-visible { border-color:var(--c); }
-  #bSom { position:fixed; bottom:max(16px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:2;
-    padding:8px 14px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; border-radius:30px;
-    white-space:nowrap; opacity:.7; }
+    border:1px solid var(--line); transition:border-color .2s, background .2s, transform .2s, box-shadow .2s; }
+  button:hover, button:focus-visible { border-color:var(--c); background:rgba(255,255,255,.09); outline:none; }
 
-  #discord {
-    position:fixed; top:max(16px,env(safe-area-inset-top)); right:20px; z-index:3;
+  input[type="range"].vol {
+    -webkit-appearance:none; appearance:none; width:96px; height:5px; border-radius:999px;
+    background:rgba(255,255,255,.16); outline:none; cursor:pointer;
+  }
+  input[type="range"].vol::-webkit-slider-thumb {
+    -webkit-appearance:none; appearance:none; width:13px; height:13px; border-radius:50%;
+    background:var(--c); border:2px solid #fff; box-shadow:0 0 10px var(--c);
+  }
+  input[type="range"].vol::-moz-range-thumb {
+    width:13px; height:13px; border-radius:50%;
+    background:var(--c); border:2px solid #fff; box-shadow:0 0 10px var(--c);
+  }
+
+  #somBarra {
+    position:fixed; bottom:max(18px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:3;
+    display:inline-flex; align-items:center; gap:10px;
+    padding:6px 12px 6px 6px; border-radius:999px; white-space:nowrap;
+    background:rgba(14,7,11,.74); border:1px solid var(--line);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    box-shadow:0 8px 24px rgba(0,0,0,.55);
+  }
+  #bSom {
+    display:inline-flex; align-items:center; gap:7px;
+    padding:6px 13px; font-size:10.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+    border-radius:999px;
+  }
+  #bSom::before { content:""; width:7px; height:7px; border-radius:50%; background:#ff3b4d; box-shadow:0 0 10px #ff3b4d; }
+  #bSom.muted::before { background:#6e656b; box-shadow:none; }
+  .volMeta { font-size:10px; letter-spacing:.12em; text-transform:uppercase; opacity:.72; min-width:34px; text-align:right; font-variant-numeric:tabular-nums; }
+
+
+#discord {
+    position:fixed; top:max(18px,env(safe-area-inset-top)); right:20px; z-index:3;
     display:inline-flex; align-items:center; gap:10px;
     color:#fff; text-decoration:none;
     padding:10px 20px; border-radius:999px;
-    font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
-    background:linear-gradient(135deg,#6c78ff 0%,#5865f2 55%,#434fd6 100%);
-    border:1px solid rgba(255,255,255,.28);
-    box-shadow:0 8px 26px -6px rgba(88,101,242,.85), inset 0 1px 0 rgba(255,255,255,.35);
-    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    font-size:11.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+    background:linear-gradient(135deg,#6f7cff 0%,#5865f2 58%,#3e4ad4 100%);
+    border:1px solid rgba(255,255,255,.32);
+    box-shadow:0 10px 28px -8px rgba(88,101,242,.9), inset 0 1px 0 rgba(255,255,255,.35);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
     overflow:hidden;
     transition:right .5s cubic-bezier(.2,.8,.2,1), transform .25s ease, box-shadow .25s ease, border-color .25s ease;
   }
-  #discord::before {
-    content:""; position:absolute; inset:0;
+  #discord::before { content:""; position:absolute; inset:0;
     background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.32) 50%,transparent 75%);
-    transform:translateX(-140%); transition:transform .65s ease;
-  }
-  #discord svg { width:18px; height:18px; flex:0 0 auto; transition:transform .25s ease; }
-  #discord:hover, #discord:focus-visible {
-    transform:translateY(-2px);
-    border-color:rgba(255,255,255,.6);
-    box-shadow:0 12px 32px -4px rgba(88,101,242,1), 0 0 0 3px rgba(88,101,242,.28), inset 0 1px 0 rgba(255,255,255,.45);
-    outline:none;
-  }
+    transform:translateX(-140%); transition:transform .65s ease; }
+  #discord svg { width:17px; height:17px; flex:0 0 auto; transition:transform .25s ease; }
+  #discord:hover, #discord:focus-visible { transform:translateY(-2px); border-color:rgba(255,255,255,.65);
+    box-shadow:0 14px 34px -6px rgba(88,101,242,1), 0 0 0 3px rgba(88,101,242,.26); outline:none; }
   #discord:hover::before, #discord:focus-visible::before { transform:translateX(140%); }
   #discord:hover svg, #discord:focus-visible svg { transform:scale(1.12) rotate(-6deg); }
-  #discord:active { transform:translateY(0) scale(.97); }
-  body.perfil #discord { right:392px; }
+  body.perfil #discord { right:396px; }
 
-  #modal { position:fixed; z-index:4; top:16px; right:16px; bottom:16px; width:360px; overflow-y:auto;
-    padding:30px 26px; border-radius:18px; border:1px solid var(--c);
-    background:rgba(10,10,22,.58); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
-    box-shadow:0 0 34px -10px var(--c), inset 0 0 30px -20px var(--c);
-    transform:translateX(calc(100% + 40px)); visibility:hidden;
+  #modal { position:fixed; z-index:4; top:16px; right:16px; bottom:16px; width:364px; overflow-y:auto;
+    padding:34px 26px 26px; border-radius:22px;
+    border:1px solid color-mix(in srgb, var(--c) 65%, rgba(255,255,255,.15));
+    background:linear-gradient(180deg, rgba(22,10,16,.78), var(--glass));
+    backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+    box-shadow:0 24px 60px rgba(0,0,0,.75), 0 0 36px -14px var(--c), inset 0 1px 0 rgba(255,255,255,.14);
+    transform:translateX(calc(100% + 44px)); visibility:hidden;
     transition:transform .5s cubic-bezier(.2,.8,.2,1), visibility .5s; text-align:center; }
   #modal.on { transform:none; visibility:visible; }
-  #fechar { position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%; }
-  #foto { width:110px; height:110px; border-radius:50%; object-fit:cover; border:2px solid var(--c);
-    box-shadow:0 0 24px -4px var(--c); }
-  #nome { font-size:22px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; margin-top:14px; }
-  #cargo { color:var(--c); font-size:12px; letter-spacing:.3em; text-transform:uppercase; margin-top:4px; }
-  #bio { font-size:14px; line-height:1.6; opacity:.75; margin:16px 0; }
-  #redes { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
-  #redes a { color:inherit; text-decoration:none; font-size:12px; padding:7px 14px; border-radius:20px;
-    border:1px solid rgba(255,255,255,.18); }
-  #redes a:hover { border-color:var(--c); box-shadow:0 0 12px -3px var(--c); }
+  #modal::before { content:""; position:absolute; inset:0 0 auto; height:120px; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--c) 35%, transparent), transparent 72%); }
+
+  #fechar { position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%; font-size:13px; }
+  #foto { position:relative; width:114px; height:114px; border-radius:50%; object-fit:cover;
+    border:2px solid var(--c); box-shadow:0 0 28px -5px var(--c), 0 12px 24px rgba(0,0,0,.55); }
+  #nome { position:relative; font-size:22px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; margin-top:16px; }
+  #cargo { position:relative; display:inline-block; margin-top:8px; padding:4px 12px; border-radius:999px;
+    color:var(--c); font-size:10.5px; font-weight:600; letter-spacing:.26em; text-transform:uppercase;
+    background:rgba(255,255,255,.04); border:1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+  #bio { position:relative; font-size:13.5px; line-height:1.68; color:rgba(244,238,242,.78);
+    margin:18px 0 20px; padding:14px 16px; border-radius:14px;
+    background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); }
+  #redes { position:relative; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  #redes a { color:inherit; text-decoration:none; font-size:11.5px; font-weight:500; letter-spacing:.08em;
+    padding:8px 16px; border-radius:999px; background:rgba(255,255,255,.04);
+    border:1px solid var(--line); transition:border-color .2s, box-shadow .2s, transform .2s; }
+  #redes a:hover { border-color:var(--c); box-shadow:0 0 16px -4px var(--c); transform:translateY(-1px); }
+
+  #navMembros { position:relative; display:flex; gap:8px; justify-content:center; margin-top:20px; }
+  #navMembros button { flex:1; padding:8px 12px; border-radius:999px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+
   @media (max-width:700px) {
-    #modal { top:auto; left:8px; right:8px; bottom:8px; width:auto; max-height:66vh; padding:22px 18px;
+    #modal { top:auto; left:8px; right:8px; bottom:8px; width:auto; max-height:66vh; padding:24px 18px 20px;
       transform:translateY(calc(100% + 30px)); }
-    #foto { width:80px; height:80px; }
-    header p { display:none; }
-    header { left:12px; } header h1 { font-size:11px; letter-spacing:.2em; margin-top:8px; }
+    #foto { width:82px; height:82px; }
     #discord, body.perfil #discord { right:10px; padding:8px 14px; font-size:10px; gap:7px; }
     #discord svg { width:15px; height:15px; }
+  }
+  #bio { margin-bottom:16px; }
+  #audioPerfilBox {
+    position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin:0 0 16px; padding:10px 14px; border-radius:14px;
+    background:rgba(255,255,255,.035); border:1px solid color-mix(in srgb, var(--c) 32%, rgba(255,255,255,.08));
+  }
+  #audioPerfilBox label { font-size:10.5px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; opacity:.85; }
+  #audioPerfilBox .ctrl { display:flex; align-items:center; gap:8px; }
+  #audioPerfilBox input[type="range"].vol { width:92px; }
+  @media (max-width:700px) {
+    #somBarra { gap:7px; padding:5px 10px 5px 5px; }
+    input[type="range"].vol { width:68px; }
   }
 </style>
 </head>
@@ -149,11 +207,6 @@ const TEAM_MEMBERS = EQUIPA.map(([name, role, color, size], i) => ({
 <canvas id="cena"></canvas>
 <div id="mundo"><div id="sol"><img alt=""></div></div>
 <div id="etiqueta"><b></b><span></span></div>
-
-<header>
-  <h1>Vyxus</h1>
-  <p>Arrasta para orbitar · Clica num membro</p>
-</header>
 
 <a id="discord" target="_blank" rel="noopener noreferrer" aria-label="Entrar no Discord">
   <svg viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true">
@@ -168,10 +221,25 @@ const TEAM_MEMBERS = EQUIPA.map(([name, role, color, size], i) => ({
   <h2 id="nome"></h2>
   <div id="cargo"></div>
   <p id="bio"></p>
+  <div id="audioPerfilBox">
+    <label for="volPerfil">M&uacute;sica do perfil</label>
+    <div class="ctrl">
+      <input id="volPerfil" class="vol" type="range" min="0" max="100" value="100" aria-label="Volume da m&uacute;sica do perfil">
+      <span id="pctPerfil" class="volMeta">100%</span>
+    </div>
+  </div>
   <div id="redes"></div>
+  <div id="navMembros">
+    <button id="prevMembro" type="button">&larr; Anterior</button>
+    <button id="nextMembro" type="button">Seguinte &rarr;</button>
+  </div>
 </aside>
 
-<button id="bSom">Desativar som</button>
+<div id="somBarra" role="group" aria-label="Controlo de som de fundo">
+  <button id="bSom" type="button">Desativar som</button>
+  <input id="volFundo" class="vol" type="range" min="0" max="100" value="100" aria-label="Volume da m&uacute;sica de fundo">
+  <span id="pctFundo" class="volMeta">100%</span>
+</div>
 
 <audio id="fundo" loop preload="auto"></audio>
 <audio id="audio" loop preload="none"></audio>
@@ -199,21 +267,24 @@ const canvas = $("cena");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(devicePixelRatio, mobile() ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 2000);
+const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 2000);
 
 const controls = new OrbitControls(camera, canvas);
-Object.assign(controls, { enableDamping: true, dampingFactor: 0.06, enablePan: false, minDistance: 14, maxDistance: 180, enabled: false });
+Object.assign(controls, { enableDamping: true, dampingFactor: 0.055, enablePan: false, minDistance: 13, maxDistance: 170, enabled: false });
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.42, 0.74);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.52, 0.48, 0.72);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
-scene.add(new THREE.AmbientLight(0x4a0810, 0.75));
-scene.add(new THREE.PointLight(0x990612, 480, 0, 1.75));
+scene.add(new THREE.AmbientLight(0x520914, 0.85));
+const coreLight = new THREE.PointLight(0xff293d, 560, 0, 1.72);
+scene.add(coreLight);
 
 /* ---------- texturas geradas ---------- */
 function canvasTexture(w, h, draw) {
@@ -224,7 +295,7 @@ function canvasTexture(w, h, draw) {
 }
 const glowTex = canvasTexture(256, 256, g => {
   const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.3, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)");
+  r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.28, "rgba(255,255,255,.38)"); r.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = r; g.fillRect(0, 0, 256, 256);
 });
 function sprite(color, scale, opacity) {
@@ -233,22 +304,23 @@ function sprite(color, scale, opacity) {
   return s;
 }
 
-/* ---------- fundo: gradiente cosmico dark vermelho-abissal, nebulosa, estrelas e poeira ---------- */
+/* ---------- fundo ---------- */
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
   vertexShader: `varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `varying vec3 d;
     void main(){
-      float banda = exp(-6.2 * pow(d.y + 0.28 * d.x, 2.0));
-      vec3 cor = mix(vec3(0.004,0.0001,0.0002), vec3(0.022,0.0003,0.0008), 0.5 + 0.5 * d.y);
-      cor += banda * mix(vec3(0.028,0.0004,0.0012), vec3(0.072,0.0015,0.003), 0.5 + 0.5 * d.z);
+      float banda = exp(-6.5 * pow(d.y + 0.26 * d.x, 2.0));
+      vec3 cor = mix(vec3(0.005,0.0002,0.0004), vec3(0.026,0.0006,0.0014), 0.5 + 0.5 * d.y);
+      cor += banda * mix(vec3(0.036,0.0008,0.002), vec3(0.095,0.003,0.006), 0.5 + 0.5 * d.z);
       gl_FragColor = vec4(cor, 1.0);
     }`
 })));
-["#240004", "#160003", "#330106", "#100004"].forEach((color, c) => {
+
+["#2b0006", "#1a0005", "#3b020b", "#130006"].forEach((color, c) => {
   const centro = new THREE.Vector3().setFromSphericalCoords(420, 1.2 + c * 0.25, c * 1.65);
   for (let i = 0; i < 14; i++) {
-    const s = sprite(color, 115 + Math.random() * 200, 0.11);
+    const s = sprite(color, 120 + Math.random() * 210, 0.12);
     s.position.randomDirection().multiplyScalar(Math.random() * 130).add(centro);
     scene.add(s);
   }
@@ -257,7 +329,7 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.Shader
 const relogio = { value: 0 };
 function starLayer(n, minR, maxR, minS, maxS) {
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), dados = new Float32Array(n * 2);
-  const v = new THREE.Vector3(), cores = ["#b81424", "#7a0814", "#4d040c", "#d92638", "#330207"].map(x => new THREE.Color(x));
+  const v = new THREE.Vector3(), cores = ["#d61c32", "#8f0c1c", "#590610", "#ff3b52", "#3b030a"].map(x => new THREE.Color(x));
   for (let i = 0; i < n; i++) {
     v.randomDirection().multiplyScalar(minR + Math.random() * (maxR - minR)).toArray(pos, i * 3);
     cores[Math.floor(Math.random() * cores.length)].toArray(col, i * 3);
@@ -271,7 +343,7 @@ function starLayer(n, minR, maxR, minS, maxS) {
   const p = new THREE.Points(geo, new THREE.ShaderMaterial({
     uniforms: { t: relogio, px: { value: renderer.getPixelRatio() } },
     vertexShader: `attribute vec3 cor; attribute vec2 dados; uniform float t, px; varying vec3 c;
-      void main(){ c = cor * (0.55 + 0.35 * sin(t * 1.5 + dados.y * 7.0));
+      void main(){ c = cor * (0.58 + 0.36 * sin(t * 1.5 + dados.y * 7.0));
         gl_PointSize = dados.x * px; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: `varying vec3 c;
       void main(){ float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5)); gl_FragColor = vec4(c, a); }`,
@@ -295,135 +367,98 @@ function createShootingStar() {
   geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
   const mat = new THREE.LineBasicMaterial({
-    vertexColors: true,
-    transparent: true,
-    opacity: 0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
+    vertexColors: true, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false
   });
   const line = new THREE.Line(geo, mat);
-  line.visible = false;
-  line.frustumCulled = false;
+  line.visible = false; line.frustumCulled = false;
   scene.add(line);
 
   const head = sprite("#ff6b7a", 16, 0);
   head.visible = false;
   scene.add(head);
 
-  return {
-    line, head, geo, mat, active: false, age: 0, life: 1,
-    pos: new THREE.Vector3(), vel: new THREE.Vector3(), trailLength: 55
-  };
+  return { line, head, geo, mat, active: false, age: 0, life: 1, pos: new THREE.Vector3(), vel: new THREE.Vector3(), trailLength: 55 };
 }
 for (let i = 0; i < MAX_SHOOTING_STARS; i++) shootingStars.push(createShootingStar());
 
 let nextShootingStarIn = 1.4 + Math.random() * 2.2;
-
 function spawnShootingStar() {
   const s = shootingStars.find(item => !item.active);
   if (!s) return;
-
   const theta = Math.random() * Math.PI * 2;
   const phi = 0.35 + Math.random() * 1.05;
   const radius = 240 + Math.random() * 150;
   s.pos.setFromSphericalCoords(radius, phi, theta);
-
   const tangent = new THREE.Vector3(-Math.sin(theta), -0.35 - Math.random() * 0.45, Math.cos(theta)).normalize();
   const jitter = new THREE.Vector3((Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.5);
-  const dir = tangent.add(jitter).normalize();
-
-  const speed = 260 + Math.random() * 190;
-  s.vel.copy(dir).multiplyScalar(speed);
+  s.vel.copy(tangent.add(jitter).normalize()).multiplyScalar(260 + Math.random() * 190);
   s.trailLength = 42 + Math.random() * 52;
   s.life = 0.65 + Math.random() * 0.55;
-  s.age = 0;
-  s.active = true;
-
+  s.age = 0; s.active = true;
   const isCrimson = Math.random() < 0.72;
   s.head.material.color.set(isCrimson ? "#ff4d62" : "#ffd6dc");
   s.head.scale.setScalar(12 + Math.random() * 10);
-  s.line.visible = true;
-  s.head.visible = true;
+  s.line.visible = true; s.head.visible = true;
 }
 
 function updateShootingStars(dt) {
   nextShootingStarIn -= dt;
-  if (nextShootingStarIn <= 0) {
-    spawnShootingStar();
-    nextShootingStarIn = 1.8 + Math.random() * 4.5;
-  }
-
-  const posAttr = new THREE.Vector3();
-  const dirNorm = new THREE.Vector3();
-
+  if (nextShootingStarIn <= 0) { spawnShootingStar(); nextShootingStarIn = 1.8 + Math.random() * 4.5; }
+  const posAttr = new THREE.Vector3(), dirNorm = new THREE.Vector3();
   for (const s of shootingStars) {
     if (!s.active) continue;
     s.age += dt;
     const progress = s.age / s.life;
-    if (progress >= 1) {
-      s.active = false;
-      s.line.visible = false;
-      s.head.visible = false;
-      continue;
-    }
-
+    if (progress >= 1) { s.active = false; s.line.visible = false; s.head.visible = false; continue; }
     s.pos.addScaledVector(s.vel, dt);
     const fadeIn = Math.min(1, progress / 0.15);
     const fadeOut = 1 - Math.pow(Math.max(0, (progress - 0.55) / 0.45), 1.6);
     const alpha = fadeIn * fadeOut;
-
-    const positions = s.geo.attributes.position.array;
-    const colors = s.geo.attributes.color.array;
+    const positions = s.geo.attributes.position.array, colors = s.geo.attributes.color.array;
     dirNorm.copy(s.vel).normalize();
-
     for (let i = 0; i < TRAIL_SEGMENTS; i++) {
       const t = i / (TRAIL_SEGMENTS - 1);
-      const dist = t * s.trailLength * (0.65 + 0.35 * fadeIn);
-      posAttr.copy(s.pos).addScaledVector(dirNorm, -dist);
-      positions[i * 3] = posAttr.x;
-      positions[i * 3 + 1] = posAttr.y;
-      positions[i * 3 + 2] = posAttr.z;
-
+      posAttr.copy(s.pos).addScaledVector(dirNorm, -t * s.trailLength * (0.65 + 0.35 * fadeIn));
+      positions[i * 3] = posAttr.x; positions[i * 3 + 1] = posAttr.y; positions[i * 3 + 2] = posAttr.z;
       const w = Math.pow(1 - t, 2.1) * alpha;
-      colors[i * 3] = 1.0 * w;
-      colors[i * 3 + 1] = 0.32 * w;
-      colors[i * 3 + 2] = 0.42 * w;
+      colors[i * 3] = 1.0 * w; colors[i * 3 + 1] = 0.32 * w; colors[i * 3 + 2] = 0.42 * w;
     }
-
-    s.geo.attributes.position.needsUpdate = true;
-    s.geo.attributes.color.needsUpdate = true;
+    s.geo.attributes.position.needsUpdate = true; s.geo.attributes.color.needsUpdate = true;
     s.mat.opacity = Math.min(1, alpha * 1.15);
-
-    s.head.position.copy(s.pos);
-    s.head.material.opacity = alpha * 0.95;
+    s.head.position.copy(s.pos); s.head.material.opacity = alpha * 0.95;
   }
 }
 
-// poeira escura sangue junto ao plano das orbitas
-const poeira = new Float32Array(900 * 3);
-for (let i = 0; i < 900; i++) {
-  const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 45;
-  poeira.set([Math.cos(a) * r, (Math.random() - 0.5) * 7, Math.sin(a) * r], i * 3);
+const poeira = new Float32Array(1100 * 3);
+for (let i = 0; i < 1100; i++) {
+  const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 46;
+  poeira.set([Math.cos(a) * r, (Math.random() - 0.5) * 6.5, Math.sin(a) * r], i * 3);
 }
 const geoPoeira = new THREE.BufferGeometry();
 geoPoeira.setAttribute("position", new THREE.BufferAttribute(poeira, 3));
-const dust = new THREE.Points(geoPoeira, new THREE.PointsMaterial({ size: 0.17, map: glowTex, color: 0x5c040e, opacity: 0.42,
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+const dust = new THREE.Points(geoPoeira, new THREE.PointsMaterial({
+  size: 0.19, map: glowTex, color: 0x800717, opacity: 0.48,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+}));
 scene.add(dust);
 
 /* ---------- centro ---------- */
-const halo = sprite("#520208", 9.5, 0.36);
+const halo = sprite("#7a0514", 11.2, 0.42);
 scene.add(halo);
-const rings = [3.3, 3.9, 4.6].map((r, i) => {
+const rings = [3.3, 4.0, 4.85, 5.55].map((r, i) => {
   const m = new THREE.Mesh(
-    new THREE.TorusGeometry(r, 0.018, 8, 160, Math.PI * (2 - i * 0.25)),
-    new THREE.MeshBasicMaterial({ color: "#990715", transparent: true, opacity: 0.65 - i * 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
-  m.rotation.set(Math.PI / 2 + (i - 1) * 0.35, (i - 1) * 0.25, 0);
+    new THREE.TorusGeometry(r, i === 3 ? 0.01 : 0.022, 10, 180, Math.PI * (2 - (i % 3) * 0.25)),
+    new THREE.MeshBasicMaterial({
+      color: i === 3 ? "#ff3b52" : "#b50c20",
+      transparent: true, opacity: i === 3 ? 0.28 : 0.72 - i * 0.15,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+  m.rotation.set(Math.PI / 2 + (i - 1.5) * 0.28, (i - 1) * 0.25, 0);
   scene.add(m);
   return m;
 });
 
-/* O simbolo e um elemento HTML ancorado ao centro: o GIF anima sozinho e funciona mesmo em file:// */
 const sol = $("sol"), solImg = sol.firstElementChild;
 let symbolReady = false;
 solImg.onload = () => { symbolReady = true; };
@@ -441,7 +476,7 @@ function initialsCanvas(m, w, h) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const g = c.getContext("2d");
   const gr = g.createLinearGradient(0, 0, 0, h);
-  gr.addColorStop(0, "#0b0b16"); gr.addColorStop(0.5, m.color); gr.addColorStop(1, "#0b0b16");
+  gr.addColorStop(0, "#0b0710"); gr.addColorStop(0.5, m.color); gr.addColorStop(1, "#0b0710");
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   g.fillStyle = "#fff"; g.font = `600 ${h * 0.3}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle";
   const xs = w > h ? [w * 0.25, w * 0.75] : [w / 2];
@@ -456,7 +491,7 @@ const fresnel = color => new THREE.ShaderMaterial({
     void main(){ vec4 p = modelViewMatrix * vec4(position,1.0); n = normalize(normalMatrix * normal); v = -p.xyz;
       gl_Position = projectionMatrix * p; }`,
   fragmentShader: `uniform vec3 c; uniform float k; varying vec3 n, v;
-    void main(){ float f = pow(1.0 - abs(dot(normalize(n), normalize(v))), 2.2);
+    void main(){ float f = pow(1.0 - abs(dot(normalize(n), normalize(v))), 2.1);
       gl_FragColor = vec4(c, f * k); }`,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
 });
@@ -466,20 +501,20 @@ const planets = TEAM_MEMBERS.map((m, i) => {
   orbit.rotation.set(THREE.MathUtils.degToRad(m.orbitInclination.x), 0, THREE.MathUtils.degToRad(m.orbitInclination.z));
   scene.add(orbit);
 
-  const pts = Array.from({ length: 200 }, (_, j) => {
-    const a = j / 200 * Math.PI * 2;
+  const pts = Array.from({ length: 220 }, (_, j) => {
+    const a = j / 220 * Math.PI * 2;
     return new THREE.Vector3(Math.cos(a) * m.orbitRadius, 0, Math.sin(a) * m.orbitRadius);
   });
-  orbit.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),
-    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.11 })));
+  const orbitLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: m.color, transparent: true, opacity: 0.14 }));
+  orbit.add(orbitLine);
 
   const group = new THREE.Group();
   orbit.add(group);
 
   const base = new THREE.CanvasTexture(initialsCanvas(m, 512, 256));
   base.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.MeshBasicMaterial({ map: base });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(m.size, 48, 32), mat);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(m.size, 48, 32), new THREE.MeshBasicMaterial({ map: base }));
   mesh.userData.index = i;
   group.add(mesh);
 
@@ -493,16 +528,23 @@ const planets = TEAM_MEMBERS.map((m, i) => {
   foto.appendChild(img);
   $("mundo").appendChild(foto);
 
-  const atmo = new THREE.Mesh(new THREE.SphereGeometry(m.size * 1.22, 48, 32), fresnel(m.color));
+  const atmo = new THREE.Mesh(new THREE.SphereGeometry(m.size * 1.24, 48, 32), fresnel(m.color));
   group.add(atmo);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(m.size * 1.6, 0.02, 8, 100),
-    new THREE.MeshBasicMaterial({ color: m.color, transparent: true, opacity: 0.75 }));
+
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(m.size * 1.62, 0.024, 10, 120),
+    new THREE.MeshBasicMaterial({ color: m.color, transparent: true, opacity: 0.78 }));
   ring.rotation.x = Math.PI / 2 - 0.35;
   group.add(ring);
-  const glow = sprite(m.color, m.size * 4, 0.16);
+
+  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(m.size * 1.88, 0.011, 8, 120),
+    new THREE.MeshBasicMaterial({ color: m.color, transparent: true, opacity: 0.28 }));
+  outerRing.rotation.set(Math.PI / 2 - 0.35, 0.25, 0);
+  group.add(outerRing);
+
+  const glow = sprite(m.color, m.size * 4.4, 0.18);
   group.add(glow);
 
-  return { data: m, group, mesh, foto, atmo, glow, angle: i * 2.4, scale: 1 };
+  return { data: m, group, mesh, foto, atmo, ring, outerRing, orbitLine, glow, angle: i * 2.4, scale: 1 };
 });
 
 /* ---------- camara ---------- */
@@ -514,14 +556,34 @@ function fly(pos, target, seconds, done) {
   flight = { p0: camera.position.clone(), t0: controls.target.clone(), pos, target, t: 0, seconds, done };
 }
 camera.position.set(60, 70, 110);
-fly(home(), origin.clone(), 3.2, () => controls.enabled = true);
+fly(home(), origin.clone(), 3.0, () => controls.enabled = true);
 
-/* ---------- audio ---------- */
-const fundo = $("fundo"), audio = $("audio");
-const VOL_FUNDO = 0.4, VOL_MEMBRO = 0.7;
-let muted = false, musicaMembro = false;
+/* ---------- audio & volumes (sempre arranca a 100%) ---------- */
+const fundo = $("fundo"), audio = $("audio"), bSom = $("bSom");
+const volFundo = $("volFundo"), pctFundo = $("pctFundo");
+const volPerfil = $("volPerfil"), pctPerfil = $("pctPerfil");
+
+let volFundoAtual = 1.0;
+let volPerfilAtual = 1.0;
+let muted = false;
+let musicaMembro = false;
+
 fundo.src = MUSICA_FUNDO;
 fundo.volume = 0;
+fundo.muted = audio.muted = muted;
+
+function syncVolumeUI() {
+  const fPct = Math.round(volFundoAtual * 100);
+  const pPct = Math.round(volPerfilAtual * 100);
+  volFundo.value = fPct;
+  pctFundo.textContent = fPct + "%";
+  volPerfil.value = pPct;
+  pctPerfil.textContent = pPct + "%";
+  bSom.classList.toggle("muted", muted);
+  bSom.textContent = muted ? "Ativar som" : "Desativar som";
+}
+syncVolumeUI();
+
 function fade(a, alvo, fim) {
   clearInterval(a.timer);
   const de = a.volume; let k = 0;
@@ -533,7 +595,7 @@ function fade(a, alvo, fim) {
 }
 function tocarFundo() {
   if (musicaMembro) return;
-  fundo.play().then(() => musicaMembro ? fundo.pause() : fade(fundo, VOL_FUNDO)).catch(() => {});
+  fundo.play().then(() => musicaMembro ? fundo.pause() : fade(fundo, volFundoAtual)).catch(() => {});
 }
 function startMusic(m) {
   musicaMembro = true;
@@ -542,7 +604,7 @@ function startMusic(m) {
   audio.src = m.music;
   audio.volume = 0;
   const pedido = audio.src;
-  audio.play().then(() => fade(audio, VOL_MEMBRO)).catch(e => {
+  audio.play().then(() => fade(audio, volPerfilAtual)).catch(e => {
     if (e.name !== "AbortError" && musicaMembro && audio.src === pedido) { musicaMembro = false; tocarFundo(); }
   });
 }
@@ -554,12 +616,41 @@ function stopMusic() {
 tocarFundo();
 ["pointerup", "keydown"].forEach(ev => addEventListener(ev, () => { if (fundo.paused) tocarFundo(); }, true));
 
+volFundo.addEventListener("input", () => {
+  volFundoAtual = Number(volFundo.value) / 100;
+  syncVolumeUI();
+  if (!musicaMembro && !fundo.paused) {
+    clearInterval(fundo.timer);
+    fundo.volume = volFundoAtual;
+  }
+});
+
+volPerfil.addEventListener("input", () => {
+  volPerfilAtual = Number(volPerfil.value) / 100;
+  syncVolumeUI();
+  if (musicaMembro && !audio.paused) {
+    clearInterval(audio.timer);
+    audio.volume = volPerfilAtual;
+  }
+});
+
+bSom.onclick = () => {
+  muted = !muted;
+  audio.muted = fundo.muted = muted;
+  syncVolumeUI();
+  if (!muted) {
+    if (musicaMembro) audio.play().catch(() => {});
+    else tocarFundo();
+  }
+};
+
 /* ---------- selecao ---------- */
 const modal = $("modal"), label = $("etiqueta");
 let selected = null, hovered = null, saved = null;
 
 function openMember(p) {
-  if (selected === p) return;
+  if (!p) return;
+  const same = selected === p;
   if (!selected) saved = flight ? home() : camera.position.clone();
   selected = p; hovered = null;
   document.body.classList.add("perfil");
@@ -580,11 +671,11 @@ function openMember(p) {
     return a;
   }));
   modal.classList.add("on"); modal.setAttribute("aria-hidden", "false");
-  startMusic(m);
+  if (!same) startMusic(m);
 
   const target = p.group.getWorldPosition(new THREE.Vector3());
   const dir = target.clone().normalize().multiplyScalar(0.8).add(new THREE.Vector3(0, 0.55, 0)).normalize();
-  fly(target.clone().addScaledVector(dir, m.size * 9), target, 1.4);
+  fly(target.clone().addScaledVector(dir, m.size * 9), target, 1.35);
 }
 function closeMember() {
   if (!selected) return;
@@ -593,10 +684,22 @@ function closeMember() {
   modal.classList.remove("on"); modal.setAttribute("aria-hidden", "true");
   if (modal.contains(document.activeElement)) document.activeElement.blur();
   stopMusic();
-  fly(saved || home(), origin.clone(), 1.6, () => controls.enabled = true);
+  fly(saved || home(), origin.clone(), 1.55, () => controls.enabled = true);
+}
+function stepMember(delta) {
+  if (!planets.length) return;
+  const idx = selected ? planets.indexOf(selected) : -1;
+  const next = (idx + delta + planets.length) % planets.length;
+  openMember(planets[next]);
 }
 $("fechar").onclick = closeMember;
-addEventListener("keydown", e => { if (e.key === "Escape") closeMember(); });
+$("prevMembro").onclick = () => stepMember(-1);
+$("nextMembro").onclick = () => stepMember(1);
+addEventListener("keydown", e => {
+  if (e.key === "Escape") closeMember();
+  else if (selected && e.key === "ArrowLeft") stepMember(-1);
+  else if (selected && e.key === "ArrowRight") stepMember(1);
+});
 
 /* ---------- rato / toque ---------- */
 const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
@@ -623,7 +726,6 @@ canvas.addEventListener("pointerup", e => {
 
 /* ---------- botoes ---------- */
 $("discord").href = DISCORD;
-$("bSom").onclick = e => { muted = !muted; audio.muted = fundo.muted = muted; e.target.textContent = muted ? "Ativar som" : "Desativar som"; };
 
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
@@ -648,11 +750,13 @@ renderer.setAnimationLoop(() => {
     p.angle += p.data.orbitSpeed * speed * dt;
     p.group.position.set(Math.cos(p.angle) * p.data.orbitRadius, 0, Math.sin(p.angle) * p.data.orbitRadius);
     p.mesh.rotation.y += dt * 0.35;
+    p.outerRing.rotation.z += dt * 0.45;
     const on = p === hovered || p === selected;
-    p.scale = damp(p.scale, on ? 1.25 : 1, 10, dt);
+    p.scale = damp(p.scale, on ? 1.28 : 1, 10, dt);
     p.group.scale.setScalar(p.scale);
-    p.atmo.material.uniforms.k.value = 1 + (p.scale - 1) * 4;
-    p.glow.material.opacity = 0.16 + (p.scale - 1) * 1.2;
+    p.atmo.material.uniforms.k.value = 1 + (p.scale - 1) * 4.2;
+    p.glow.material.opacity = (on ? 0.34 : 0.16) + (p.scale - 1) * 1.1;
+    p.orbitLine.material.opacity = on ? 0.42 : 0.13;
   }
 
   if (flight) {
@@ -671,14 +775,14 @@ renderer.setAnimationLoop(() => {
   camera.updateMatrixWorld();
 
   const pulse = Math.sin(time * 2);
-  halo.scale.setScalar(9.5 + pulse * 0.75);
-  rings.forEach((r, i) => { r.rotation.z += dt * (0.25 + i * 0.12) * (i % 2 ? -1 : 1); r.scale.setScalar(1 + pulse * 0.015); });
+  halo.scale.setScalar(11.2 + pulse * 0.85);
+  coreLight.intensity = 560 + pulse * 95;
+  rings.forEach((r, i) => { r.rotation.z += dt * (0.25 + i * 0.12) * (i % 2 ? -1 : 1); r.scale.setScalar(1 + pulse * 0.016); });
   relogio.value = time;
   stars.forEach((s, i) => s.rotation.y += dt * 0.002 * (i + 1) / 3);
   updateShootingStars(dt);
   dust.rotation.y += dt * 0.008;
 
-  // simbolo central: posicao, tamanho e oclusao pelos planetas
   const s = toScreen(origin);
   const dist = camera.position.distanceTo(origin);
   const size = 5 / (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * innerHeight;
@@ -706,7 +810,7 @@ renderer.setAnimationLoop(() => {
     document.documentElement.style.setProperty("--c", hovered.data.color);
     label.firstElementChild.textContent = hovered.data.name;
     label.lastElementChild.textContent = hovered.data.role;
-    label.style.transform = `translate(${q.x}px, ${q.y - 46}px) translate(-50%, -100%)`;
+    label.style.transform = `translate(${q.x}px, ${q.y - 48}px) translate(-50%, -100%) scale(1)`;
     label.classList.add("on");
   } else {
     label.classList.remove("on");
