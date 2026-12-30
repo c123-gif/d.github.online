@@ -19,13 +19,13 @@ const EQUIPA = [
   ["Dxteipx",    "Owner",  "#ff2b3d", 1.15],
   ["Faustino",   "Owner",  "#ff4d2b", 1.15],
   ["Mingu4kk",   "Owner",  "#ff2b7a", 1.15],
-  ["Nitezz",     "Membro",  "#b44dff", 0.95],
+  ["Nitezz",     "Membro", "#b44dff", 0.95],
   ["Mikks",      "CoCeo",  "#7d5cff", 0.95],
-  ["Zzdu",     "Membro", "#2bd9ff", 0.72],
+  ["Zzdu",       "Membro", "#2bd9ff", 0.72],
   ["Txerex",     "Membro", "#3dff9a", 0.72],
   ["ok.",        "Membro", "#ffd23d", 0.72],
   ["E4RTH",      "Membro", "#4d8bff", 0.72],
-  ["Artur", "Membro", "#ff8a2b", 0.72],
+  ["Artur",      "Membro", "#ff8a2b", 0.72],
   ["59hb",       "Membro", "#2bffe1", 0.72],
   ["crispy",     "Membro", "#e66bff", 0.72]
 ];
@@ -59,8 +59,8 @@ const TEAM_MEMBERS = EQUIPA.map(([name, role, color, size], i) => ({
   .planeta::after { content:""; position:absolute; inset:0; border-radius:50%;
     box-shadow:inset 0 0 10px 1px var(--m), inset -6px -6px 14px rgba(0,0,0,.45); }
   #sol { position:absolute; left:0; top:0; width:200px; height:200px;
-    perspective:700px; transition:opacity .25s; }
-  #sol img { width:100%; height:100%; object-fit:contain;
+    perspective:700px; opacity:0; transition:opacity .25s; }
+  #sol img { width:100%; height:100%; object-fit:contain; display:block;
     filter:drop-shadow(0 0 8px #99000f) drop-shadow(0 0 26px rgba(90,0,8,.82));
     animation:girar 9s linear infinite, pulsar 3s ease-in-out infinite; }
   #sol.animado img { animation:pulsar 3s ease-in-out infinite; } /* o GIF ja roda sozinho */
@@ -147,9 +147,13 @@ const TEAM_MEMBERS = EQUIPA.map(([name, role, color, size], i) => ({
 <body>
 
 <canvas id="cena"></canvas>
-<div id="mundo"><div id="sol"><img alt="S&iacute;mbolo da equipa"></div></div>
+<div id="mundo"><div id="sol"><img alt=""></div></div>
 <div id="etiqueta"><b></b><span></span></div>
 
+<header>
+  <h1>Vyxus</h1>
+  <p>Arrasta para orbitar · Clica num membro</p>
+</header>
 
 <a id="discord" target="_blank" rel="noopener noreferrer" aria-label="Entrar no Discord">
   <svg viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true">
@@ -307,16 +311,8 @@ function createShootingStar() {
   scene.add(head);
 
   return {
-    line,
-    head,
-    geo,
-    mat,
-    active: false,
-    age: 0,
-    life: 1,
-    pos: new THREE.Vector3(),
-    vel: new THREE.Vector3(),
-    trailLength: 55
+    line, head, geo, mat, active: false, age: 0, life: 1,
+    pos: new THREE.Vector3(), vel: new THREE.Vector3(), trailLength: 55
   };
 }
 for (let i = 0; i < MAX_SHOOTING_STARS; i++) shootingStars.push(createShootingStar());
@@ -327,13 +323,11 @@ function spawnShootingStar() {
   const s = shootingStars.find(item => !item.active);
   if (!s) return;
 
-  // Posicao inicial no hemisferio superior/lateral distante para nao atravessar o centro
   const theta = Math.random() * Math.PI * 2;
   const phi = 0.35 + Math.random() * 1.05;
   const radius = 240 + Math.random() * 150;
   s.pos.setFromSphericalCoords(radius, phi, theta);
 
-  // Direcao tangencial com ligeira queda
   const tangent = new THREE.Vector3(-Math.sin(theta), -0.35 - Math.random() * 0.45, Math.cos(theta)).normalize();
   const jitter = new THREE.Vector3((Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.5);
   const dir = tangent.add(jitter).normalize();
@@ -431,12 +425,15 @@ const rings = [3.3, 3.9, 4.6].map((r, i) => {
 
 /* O simbolo e um elemento HTML ancorado ao centro: o GIF anima sozinho e funciona mesmo em file:// */
 const sol = $("sol"), solImg = sol.firstElementChild;
+let symbolReady = false;
+solImg.onload = () => { symbolReady = true; };
 solImg.onerror = () => {
   solImg.onerror = null;
+  symbolReady = true;
   solImg.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#8a0511"/></svg>');
 };
 solImg.src = TEAM_SYMBOL;
-if (/\.gif$/i.test(TEAM_SYMBOL)) sol.classList.add("animado"); // apaga esta linha se o GIF for parado
+if (/\.gif$/i.test(TEAM_SYMBOL)) sol.classList.add("animado");
 
 /* ---------- planetas ---------- */
 const initials = name => name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
@@ -447,7 +444,6 @@ function initialsCanvas(m, w, h) {
   gr.addColorStop(0, "#0b0b16"); gr.addColorStop(0.5, m.color); gr.addColorStop(1, "#0b0b16");
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   g.fillStyle = "#fff"; g.font = `600 ${h * 0.3}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle";
-  // duas copias (frente e tras da esfera)
   const xs = w > h ? [w * 0.25, w * 0.75] : [w / 2];
   xs.forEach(x => g.fillText(initials(m.name), x, h / 2));
   return c;
@@ -487,13 +483,12 @@ const planets = TEAM_MEMBERS.map((m, i) => {
   mesh.userData.index = i;
   group.add(mesh);
 
-  // a foto e um elemento HTML por cima do planeta: funciona mesmo a abrir o ficheiro (file://)
   const foto = document.createElement("div");
   foto.className = "planeta";
   foto.style.setProperty("--m", m.color);
   const img = new Image();
   img.alt = "";
-  img.onload = () => foto.style.display = "block"; // se falhar, ficam as iniciais
+  img.onload = () => foto.style.display = "block";
   img.src = m.photo;
   foto.appendChild(img);
   $("mundo").appendChild(foto);
@@ -524,7 +519,7 @@ fly(home(), origin.clone(), 3.2, () => controls.enabled = true);
 /* ---------- audio ---------- */
 const fundo = $("fundo"), audio = $("audio");
 const VOL_FUNDO = 0.4, VOL_MEMBRO = 0.7;
-let muted = false, musicaMembro = false; // true enquanto toca a musica de um perfil
+let muted = false, musicaMembro = false;
 fundo.src = MUSICA_FUNDO;
 fundo.volume = 0;
 function fade(a, alvo, fim) {
@@ -548,7 +543,6 @@ function startMusic(m) {
   audio.volume = 0;
   const pedido = audio.src;
   audio.play().then(() => fade(audio, VOL_MEMBRO)).catch(e => {
-    // sem musica<n>.mp3 deste membro: continua a musica de fundo
     if (e.name !== "AbortError" && musicaMembro && audio.src === pedido) { musicaMembro = false; tocarFundo(); }
   });
 }
@@ -557,7 +551,6 @@ function stopMusic() {
   fade(audio, 0, () => audio.pause());
   tocarFundo();
 }
-// os browsers so deixam tocar som depois do primeiro clique ou tecla
 tocarFundo();
 ["pointerup", "keydown"].forEach(ev => addEventListener(ev, () => { if (fundo.paused) tocarFundo(); }, true));
 
@@ -622,7 +615,7 @@ canvas.addEventListener("pointermove", e => {
 canvas.addEventListener("pointerleave", () => hovered = null);
 canvas.addEventListener("pointerdown", e => { down = e.isPrimary ? { x: e.clientX, y: e.clientY } : null; });
 canvas.addEventListener("pointerup", e => {
-  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return; // foi um arrasto
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return;
   down = null;
   const p = pick(e);
   p ? openMember(p) : closeMember();
@@ -671,7 +664,6 @@ renderer.setAnimationLoop(() => {
     if (flight.t === 1) { const done = flight.done; flight = null; done && done(); }
   } else if (!selected) controls.update();
 
-  // desloca a imagem para o planeta nao ficar escondido atras do painel
   shift = damp(shift, selected ? 1 : 0, 5, dt);
   if (shift > 0.001) camera.setViewOffset(innerWidth, innerHeight,
     mobile() ? 0 : 188 * shift, mobile() ? innerHeight * 0.3 * shift : 0, innerWidth, innerHeight);
@@ -693,6 +685,7 @@ renderer.setAnimationLoop(() => {
   sol.style.width = sol.style.height = size + "px";
   sol.style.transform = `translate(${s.x - size / 2}px, ${s.y - size / 2}px)`;
   sol.style.zIndex = Math.round(10000 - dist * 10);
+
   const escala = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   let covered = false;
   for (const p of planets) {
@@ -701,21 +694,23 @@ renderer.setAnimationLoop(() => {
     const diam = 2 * p.data.size * p.scale / d * escala;
     p.foto.style.width = p.foto.style.height = diam + "px";
     p.foto.style.transform = `translate(${q.x - diam / 2}px, ${q.y - diam / 2}px)`;
-    p.foto.style.zIndex = Math.round(10000 - d * 10); // os mais proximos ficam por cima
+    p.foto.style.zIndex = Math.round(10000 - d * 10);
     p.foto.style.visibility = q.z > 1 ? "hidden" : "visible";
     if (d < dist && Math.hypot(q.x - s.x, q.y - s.y) < size * 0.45) covered = true;
   }
-  sol.style.opacity = s.z > 1 ? 0 : selected ? 0.25 : covered ? 0.2 : 1;
+  sol.style.opacity = !symbolReady || s.z > 1 ? 0 : selected ? 0.25 : covered ? 0.35 : 1;
 
-  if (hovered) {
+  if (hovered && !selected) {
     hovered.group.getWorldPosition(c);
     const q = toScreen(c);
-    label.style.setProperty("--c", hovered.data.color);
-    label.querySelector("b").textContent = hovered.data.name;
-    label.querySelector("span").textContent = hovered.data.role;
+    document.documentElement.style.setProperty("--c", hovered.data.color);
+    label.firstElementChild.textContent = hovered.data.name;
+    label.lastElementChild.textContent = hovered.data.role;
     label.style.transform = `translate(${q.x}px, ${q.y - 46}px) translate(-50%, -100%)`;
+    label.classList.add("on");
+  } else {
+    label.classList.remove("on");
   }
-  label.classList.toggle("on", !!hovered);
 
   composer.render();
 });
